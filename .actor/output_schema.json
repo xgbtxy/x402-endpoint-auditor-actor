@@ -1,0 +1,25 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "x402 Endpoint Auditor Output",
+  "type": "object",
+  "properties": {
+    "audits": {
+      "type": "string",
+      "title": "Audit Results Dataset",
+      "description": "One item per audited URL with readinessScore, grade and checks.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Run Summary & PPE Charge Ledger",
+      "description": "Key-value store record with totals and Pay-Per-Event charges.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    },
+    "auditReport": {
+      "type": "string",
+      "title": "AUDIT_REPORT.md",
+      "description": "Human-readable Markdown audit report.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/AUDIT_REPORT.md"
+    }
+  }
+}

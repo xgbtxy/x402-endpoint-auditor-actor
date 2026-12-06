@@ -1,0 +1,23 @@
+[
+  {
+    "actor-start": {
+      "eventTitle": "Actor Run Initialized",
+      "eventDescription": "Charged once per Actor run after input validation.",
+      "eventPriceUsd": 0.002
+    }
+  },
+  {
+    "manifest-checked": {
+      "eventTitle": "Manifest / OpenAPI / MCP Discovered & Parsed",
+      "eventDescription": "Charged once per audited endpoint where an x402 manifest, OpenAPI document or MCP server was discovered and parsed.",
+      "eventPriceUsd": 0.005
+    }
+  },
+  {
+    "endpoint-audited": {
+      "eventTitle": "Endpoint Audited",
+      "eventDescription": "Charged once per endpoint whose audit completed with a reachable origin. Never charged for SSRF-blocked or unreachable endpoints.",
+      "eventPriceUsd": 0.02
+    }
+  }
+]

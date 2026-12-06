@@ -1,0 +1,31 @@
+{
+  "actorDatasetSchemaVersion": 1,
+  "title": "x402 Endpoint Audit Results",
+  "description": "Per-URL x402 v2 / MCP compliance audit.",
+  "fields": {
+    "url": { "type": "string", "title": "URL", "description": "Audited URL." },
+    "origin": { "type": "string", "title": "Origin", "description": "Origin of the audited URL." },
+    "status": { "type": "string", "title": "Status", "description": "audited | blocked | unreachable." },
+    "readinessScore": { "type": "integer", "title": "Readiness Score", "description": "0-100." },
+    "grade": { "type": "string", "title": "Grade", "description": "A, B, C, D or F." },
+    "checks": { "type": "array", "title": "Checks", "description": "Structured checks with pass/warn/fail and remediation." },
+    "charged": { "type": "object", "title": "Charged Events", "description": "PPE events billed for this URL." },
+    "auditedAt": { "type": "string", "title": "Audited At", "description": "ISO 8601 timestamp." }
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": { "fields": ["url", "status", "readinessScore", "grade", "auditedAt"] },
+      "display": {
+        "component": "table",
+        "properties": {
+          "url": { "label": "URL", "format": "link" },
+          "status": { "label": "Status", "format": "text" },
+          "readinessScore": { "label": "Score", "format": "number" },
+          "grade": { "label": "Grade", "format": "text" },
+          "auditedAt": { "label": "Audited At", "format": "date" }
+        }
+      }
+    }
+  }
+}

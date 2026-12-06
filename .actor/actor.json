@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "x402-endpoint-auditor",
+  "title": "x402 v2 & MCP Endpoint Compliance Auditor",
+  "description": "Pay-Per-Event Actor that audits public HTTP endpoints for x402 v2 payment compliance (402 challenge, CAIP-2 network, USDC asset, payTo), OpenAPI discovery and MCP initialize/tools-list. Returns a 0-100 readiness score, A-F grade and remediation steps.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

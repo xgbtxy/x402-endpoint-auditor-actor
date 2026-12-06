@@ -1,0 +1,38 @@
+{
+  "title": "x402 Endpoint Auditor Input",
+  "description": "Public http/https URLs to audit for x402 v2 and MCP compliance. Private/internal addresses are rejected.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Target URLs",
+      "type": "array",
+      "description": "1-50 public http/https URLs (origin or a specific paid route).",
+      "editor": "stringList",
+      "prefill": ["https://example.com"],
+      "minItems": 1,
+      "maxItems": 50
+    },
+    "probePaidRoutes": {
+      "title": "Probe Paid Routes (no payment)",
+      "type": "boolean",
+      "description": "Send unpaid requests to the target URL and OpenAPI routes with x-payment-info and validate the HTTP 402 challenge.",
+      "default": true
+    },
+    "checkMcp": {
+      "title": "Check MCP",
+      "type": "boolean",
+      "description": "Send JSON-RPC initialize and tools/list to /mcp (or the manifest mcpEndpoint).",
+      "default": true
+    },
+    "timeoutMs": {
+      "title": "Request Timeout (ms)",
+      "type": "integer",
+      "description": "Per-request timeout in milliseconds.",
+      "default": 10000,
+      "minimum": 1000,
+      "maximum": 60000
+    }
+  },
+  "required": ["urls"]
+}
