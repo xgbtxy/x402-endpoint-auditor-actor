@@ -1,24 +1,25 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "x402 Endpoint Auditor Output",
+  "description": "Per-URL x402 v2 & MCP compliance audit items, Pay-Per-Event run summary, and a Markdown remediation report.",
   "type": "object",
   "properties": {
     "audits": {
       "type": "string",
       "title": "Audit Results Dataset",
-      "description": "One item per audited URL with readinessScore, grade and checks.",
+      "description": "One structured JSON item per audited URL with readinessScore (0-100), grade (A-F), and checks[] with remediation steps.",
       "template": "{{links.apiDefaultDatasetUrl}}/items"
     },
     "runSummary": {
       "type": "string",
       "title": "Run Summary & PPE Charge Ledger",
-      "description": "Key-value store record with totals and Pay-Per-Event charges.",
+      "description": "Key-value store record with audited/blocked/unreachable counts and itemized Pay-Per-Event charges.",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
     },
     "auditReport": {
       "type": "string",
       "title": "AUDIT_REPORT.md",
-      "description": "Human-readable Markdown audit report.",
+      "description": "Human-readable Markdown compliance report summarizing scores, grades, failed checks, and concrete fixes.",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/AUDIT_REPORT.md"
     }
   }

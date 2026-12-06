@@ -1,21 +1,71 @@
 {
   "actorDatasetSchemaVersion": 1,
   "title": "x402 Endpoint Audit Results",
-  "description": "Per-URL x402 v2 / MCP compliance audit.",
+  "description": "Per-URL x402 v2 & MCP compliance readiness score, grade, structured check details, and remediation guidance.",
   "fields": {
-    "url": { "type": "string", "title": "URL", "description": "Audited URL." },
-    "origin": { "type": "string", "title": "Origin", "description": "Origin of the audited URL." },
-    "status": { "type": "string", "title": "Status", "description": "audited | blocked | unreachable." },
-    "readinessScore": { "type": "integer", "title": "Readiness Score", "description": "0-100." },
-    "grade": { "type": "string", "title": "Grade", "description": "A, B, C, D or F." },
-    "checks": { "type": "array", "title": "Checks", "description": "Structured checks with pass/warn/fail and remediation." },
-    "charged": { "type": "object", "title": "Charged Events", "description": "PPE events billed for this URL." },
-    "auditedAt": { "type": "string", "title": "Audited At", "description": "ISO 8601 timestamp." }
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "title": "Audited URL",
+        "description": "The target URL submitted for auditing.",
+        "example": "https://api.example.com/api/price"
+      },
+      "origin": {
+        "type": "string",
+        "title": "Origin",
+        "description": "Normalized scheme + host origin of the audited URL.",
+        "example": "https://api.example.com"
+      },
+      "status": {
+        "type": "string",
+        "title": "Audit Status",
+        "description": "Outcome of the audit: audited, blocked (SSRF guard), or unreachable.",
+        "example": "audited"
+      },
+      "readinessScore": {
+        "type": "integer",
+        "title": "Readiness Score",
+        "description": "Weighted x402 v2 & MCP compliance score from 0 to 100.",
+        "example": 100
+      },
+      "grade": {
+        "type": "string",
+        "title": "Grade",
+        "description": "Letter grade derived from readinessScore (A >= 90, B >= 80, C >= 70, D >= 60, F < 60).",
+        "example": "A"
+      },
+      "checks": {
+        "type": "array",
+        "title": "Compliance Checks",
+        "description": "Detailed array of checks with id, title, status (pass/warn/fail), weight, detail, and optional remediation."
+      },
+      "manifestFound": {
+        "type": "boolean",
+        "title": "Manifest / Spec Discovered",
+        "description": "Whether /.well-known/x402, /openapi.json, or a live MCP endpoint was discovered and parsed.",
+        "example": true
+      },
+      "charged": {
+        "type": "object",
+        "title": "Charged PPE Events",
+        "description": "Flags indicating which Pay-Per-Event charges applied to this URL (manifestChecked, endpointAudited)."
+      },
+      "auditedAt": {
+        "type": "string",
+        "title": "Audited At (ISO 8601)",
+        "description": "UTC timestamp when the audit completed.",
+        "example": "2026-12-06T12:00:00.000Z"
+      }
+    },
+    "required": ["url", "origin", "status", "readinessScore", "grade", "checks", "manifestFound", "charged", "auditedAt"]
   },
   "views": {
     "overview": {
       "title": "Overview",
-      "transformation": { "fields": ["url", "status", "readinessScore", "grade", "auditedAt"] },
+      "transformation": {
+        "fields": ["url", "status", "readinessScore", "grade", "manifestFound", "auditedAt"]
+      },
       "display": {
         "component": "table",
         "properties": {
@@ -23,6 +73,7 @@
           "status": { "label": "Status", "format": "text" },
           "readinessScore": { "label": "Score", "format": "number" },
           "grade": { "label": "Grade", "format": "text" },
+          "manifestFound": { "label": "Spec Found", "format": "boolean" },
           "auditedAt": { "label": "Audited At", "format": "date" }
         }
       }

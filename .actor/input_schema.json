@@ -1,37 +1,46 @@
 {
-  "title": "x402 Endpoint Auditor Input",
-  "description": "Public http/https URLs to audit for x402 v2 and MCP compliance. Private/internal addresses are rejected.",
+  "title": "x402 v2 & MCP Endpoint Auditor Input",
+  "description": "Provide 1-50 public http/https URLs (origin or specific paid route) to audit for x402 v2 payment compliance, OpenAPI discovery, and MCP readiness. Private/internal addresses are automatically blocked.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
     "urls": {
       "title": "Target URLs",
       "type": "array",
-      "description": "1-50 public http/https URLs (origin or a specific paid route).",
+      "description": "1-50 public http/https URLs (an origin such as https://api.example.com or a specific paid route such as https://api.example.com/api/price).",
       "editor": "stringList",
       "prefill": ["https://example.com"],
       "minItems": 1,
-      "maxItems": 50
+      "maxItems": 50,
+      "sectionCaption": "Target Endpoints",
+      "sectionDescription": "Public origins or paid API routes to audit (private/loopback/RFC1918 targets are blocked without billing)."
     },
     "probePaidRoutes": {
-      "title": "Probe Paid Routes (no payment)",
+      "title": "Probe Paid Routes (Unpaid 402 Check)",
       "type": "boolean",
-      "description": "Send unpaid requests to the target URL and OpenAPI routes with x-payment-info and validate the HTTP 402 challenge.",
-      "default": true
+      "editor": "checkbox",
+      "description": "Send unpaid HTTP requests to the target route and OpenAPI operations tagged with x-payment-info to validate HTTP 402 challenges, Base64 PAYMENT-REQUIRED headers, CAIP-2 networks, official USDC assets, and payTo addresses. No payment is ever sent.",
+      "default": true,
+      "sectionCaption": "Audit Scope",
+      "sectionDescription": "Choose which protocol compliance checks to run."
     },
     "checkMcp": {
-      "title": "Check MCP",
+      "title": "Check MCP Handshake & Tools",
       "type": "boolean",
-      "description": "Send JSON-RPC initialize and tools/list to /mcp (or the manifest mcpEndpoint).",
+      "editor": "checkbox",
+      "description": "Send JSON-RPC initialize and tools/list requests to /mcp (or the manifest's mcpEndpoint) and verify Streamable HTTP MCP compatibility.",
       "default": true
     },
     "timeoutMs": {
-      "title": "Request Timeout (ms)",
+      "title": "Request Timeout",
       "type": "integer",
-      "description": "Per-request timeout in milliseconds.",
+      "editor": "number",
+      "description": "Per-request HTTP fetch timeout in milliseconds.",
       "default": 10000,
       "minimum": 1000,
-      "maximum": 60000
+      "maximum": 60000,
+      "unit": "ms",
+      "sectionCaption": "Network Settings"
     }
   },
   "required": ["urls"]
