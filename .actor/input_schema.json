@@ -40,7 +40,16 @@
       "minimum": 1000,
       "maximum": 60000,
       "unit": "ms",
-      "sectionCaption": "Network Settings"
+      "sectionCaption": "Network & Budget Settings"
+    },
+    "maxTotalChargeUsd": {
+      "title": "Max Total Charge (USD)",
+      "type": "number",
+      "editor": "number",
+      "description": "Optional MCP / x402 Pay-Per-Event spend cap in USD per run or tool request (0 = uncapped beyond platform limits). When set > 0, auditing additional URLs stops once the next PPE event would exceed maxTotalChargeUsd.",
+      "minimum": 0,
+      "maximum": 100,
+      "unit": "USD"
     }
   },
   "required": ["urls"]

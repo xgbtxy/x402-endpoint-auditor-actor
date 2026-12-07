@@ -1,5 +1,5 @@
 import { auditEndpoint, renderReport, type AuditDeps } from './auditor.js';
-import { ChargeTracker } from './charging.js';
+import { ChargeTracker, PPE_PRICES_USD } from './charging.js';
 import { InputSchema, type EndpointReport } from './types.js';
 
 export interface RunResult {
@@ -15,20 +15,43 @@ export interface RunDeps extends AuditDeps {
 export async function runAudit(rawInput: unknown, deps: RunDeps): Promise<RunResult> {
   const input = InputSchema.parse(rawInput);
   const { tracker } = deps;
-  await tracker.safeCharge('actor-start');
+  const cap = input.maxTotalChargeUsd !== undefined && input.maxTotalChargeUsd > 0 ? input.maxTotalChargeUsd : undefined;
+  const wouldExceedCap = (nextPriceUsd: number): boolean =>
+    cap !== undefined && Number((tracker.getTotalChargedUsd() + nextPriceUsd).toFixed(6)) > cap;
 
   const reports: EndpointReport[] = [];
-  for (const url of input.urls) {
-    const r = await auditEndpoint(url, input, deps);
-    // Charge only for real, completed audits: SSRF-blocked / unreachable never bill.
-    if (r.status === 'audited') {
-      if (r.charged.manifestChecked) await tracker.safeCharge('manifest-checked');
-      await tracker.safeCharge('endpoint-audited');
+  let budgetCapReached = false;
+
+  if (wouldExceedCap(PPE_PRICES_USD['actor-start'])) {
+    budgetCapReached = true;
+  } else {
+    await tracker.safeCharge('actor-start');
+
+    for (const url of input.urls) {
+      if (wouldExceedCap(PPE_PRICES_USD['endpoint-audited'])) {
+        budgetCapReached = true;
+        break;
+      }
+      const r = await auditEndpoint(url, input, deps);
+      // Charge only for real, completed audits: SSRF-blocked / unreachable never bill.
+      if (r.status === 'audited') {
+        if (
+          r.charged.manifestChecked &&
+          !wouldExceedCap(PPE_PRICES_USD['manifest-checked'] + PPE_PRICES_USD['endpoint-audited'])
+        ) {
+          await tracker.safeCharge('manifest-checked');
+        } else if (r.charged.manifestChecked) {
+          r.charged.manifestChecked = false;
+          budgetCapReached = true;
+        }
+        await tracker.safeCharge('endpoint-audited');
+      }
+      reports.push(r);
     }
-    reports.push(r);
   }
 
   const totalUsd = tracker.getTotalChargedUsd();
+  const skippedDueToBudget = input.urls.length - reports.length;
   return {
     reports,
     report: renderReport(reports, totalUsd),
@@ -37,6 +60,13 @@ export async function runAudit(rawInput: unknown, deps: RunDeps): Promise<RunRes
       audited: reports.filter((r) => r.status === 'audited').length,
       blocked: reports.filter((r) => r.status === 'blocked').length,
       unreachable: reports.filter((r) => r.status === 'unreachable').length,
+      ...(cap !== undefined
+        ? {
+            maxTotalChargeUsd: cap,
+            budgetCapReached,
+            skippedDueToBudget,
+          }
+        : {}),
       charges: tracker.getRecords(),
       totalChargedUsd: totalUsd,
     },

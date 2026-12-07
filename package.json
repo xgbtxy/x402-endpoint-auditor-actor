@@ -1,7 +1,7 @@
 {
   "name": "x402-endpoint-auditor-actor",
-  "version": "0.1.0",
-  "description": "Apify Pay-Per-Event Actor that audits public endpoints for x402 v2 and MCP compliance, with a 0-100 readiness score and remediation report.",
+  "version": "0.2.0",
+  "description": "Dual-Mode Apify Pay-Per-Event Actor & Standby Streamable HTTP MCP Server that audits public endpoints for x402 v2, ERC-8021 builder codes, and MCP compliance.",
   "type": "module",
   "main": "dist/main.js",
   "scripts": {

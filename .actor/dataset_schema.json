@@ -44,6 +44,11 @@
         "description": "Whether /.well-known/x402, /openapi.json, or a live MCP endpoint was discovered and parsed.",
         "example": true
       },
+      "extensionsDetected": {
+        "type": "array",
+        "title": "Detected Protocol Extensions",
+        "description": "Optional informational list of x402 v2 or ERC-8021 builder-code extensions detected in /.well-known/x402 or 402 PAYMENT-REQUIRED challenges (never penalizes endpoints without extensions)."
+      },
       "charged": {
         "type": "object",
         "title": "Charged PPE Events",

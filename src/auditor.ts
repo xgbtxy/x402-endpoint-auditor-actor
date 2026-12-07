@@ -22,6 +22,52 @@ const SOL_ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const CAIP2 = /^(eip155:\d+|solana:[A-Za-z0-9]{8,64})$/;
 const MAX_BODY = 1_000_000;
 const MAX_PAID_ROUTES = 5;
+const EXPLICIT_EXTENSION_KEYS = ['erc8021', 'erc-8021', 'builderCode', 'builderCodes', 'builder-code'] as const;
+const ERC8021_MARKER_HEX = '80218021802180218021802180218021';
+
+export function extractExtensions(source: unknown, into: Set<string>): void {
+  if (!source || typeof source !== 'object') return;
+  const obj = source as Record<string, unknown>;
+
+  const ext = obj.extensions;
+  if (Array.isArray(ext)) {
+    for (const item of ext) {
+      if (typeof item === 'string' && item.trim()) {
+        into.add(item.trim());
+      } else if (item && typeof item === 'object') {
+        const rec = item as Record<string, unknown>;
+        if (typeof rec.name === 'string' && rec.name.trim()) into.add(rec.name.trim());
+        else if (typeof rec.id === 'string' && rec.id.trim()) into.add(rec.id.trim());
+      }
+    }
+  } else if (ext && typeof ext === 'object') {
+    for (const [key, val] of Object.entries(ext as Record<string, unknown>)) {
+      if (key.trim() && val !== undefined && val !== null && val !== false) {
+        into.add(key.trim());
+      }
+    }
+  }
+
+  for (const key of EXPLICIT_EXTENSION_KEYS) {
+    const val = obj[key];
+    if (val !== undefined && val !== null && val !== false && val !== '') {
+      into.add(key);
+    }
+  }
+
+  if (typeof obj.dataSuffix === 'string' && obj.dataSuffix.toLowerCase().endsWith(ERC8021_MARKER_HEX)) {
+    into.add('erc8021');
+  }
+
+  if (Array.isArray(obj.accepts)) {
+    for (const acc of obj.accepts) {
+      extractExtensions(acc, into);
+      if (acc && typeof acc === 'object' && (acc as Record<string, unknown>).extra) {
+        extractExtensions((acc as Record<string, unknown>).extra, into);
+      }
+    }
+  }
+}
 
 export interface AuditDeps {
   fetch: FetchLike;
@@ -89,7 +135,7 @@ class Prober {
           ...init,
           redirect: 'manual',
           signal: AbortSignal.timeout(this.timeoutMs),
-          headers: { 'user-agent': 'x402-endpoint-auditor/0.1', ...(init.headers as Record<string, string> | undefined) },
+          headers: { 'user-agent': 'x402-endpoint-auditor/0.2', ...(init.headers as Record<string, string> | undefined) },
         });
       } catch {
         return null;
@@ -112,7 +158,7 @@ class Prober {
   }
 }
 
-function analyze402(res: Resp, label: string): Check[] {
+function analyze402(res: Resp, label: string, extensions: Set<string>): Check[] {
   const out: Check[] = [];
   const is402 = res.status === 402;
   out.push(
@@ -133,6 +179,9 @@ function analyze402(res: Resp, label: string): Check[] {
   if (hdrPayload) out.push(mk('paid.header', 'PAYMENT-REQUIRED header is valid Base64 JSON', 'pass', 8, label));
   else if (hdr) out.push(mk('paid.header', 'PAYMENT-REQUIRED header is valid Base64 JSON', 'fail', 8, `${label}: header present but not Base64 JSON`, 'Base64-encode the JSON payment requirements into the PAYMENT-REQUIRED header.'));
   else out.push(mk('paid.header', 'PAYMENT-REQUIRED header is valid Base64 JSON', 'warn', 8, `${label}: header missing`, 'x402 v2 clients read the Base64 PAYMENT-REQUIRED response header; add it (body-only challenges are v1 style).'));
+
+  extractExtensions(hdrPayload, extensions);
+  if (res.json && typeof res.json === 'object') extractExtensions(res.json, extensions);
 
   const payload = hdrPayload ?? (res.json && typeof res.json === 'object' ? res.json : undefined);
   const accepts: any[] = Array.isArray(payload?.accepts) ? payload.accepts : [];
@@ -227,12 +276,14 @@ export async function auditEndpoint(url: string, opts: Opts, deps: AuditDeps): P
       grade: 'F',
       checks: [mk('security.ssrf', 'Target is a public address', 'fail', 1, pre ?? 'Invalid URL', 'Only public http/https hosts can be audited.')],
       manifestFound: false,
+      extensionsDetected: [],
       charged: { manifestChecked: false, endpointAudited: false },
     };
   }
 
   const p = new Prober(deps, opts.timeoutMs);
   const checks: Check[] = [];
+  const extensions = new Set<string>();
   let parsedDoc = false;
 
   // Discovery
@@ -246,6 +297,7 @@ export async function auditEndpoint(url: string, opts: Opts, deps: AuditDeps): P
   const manifest = manifestRes?.status === 200 && manifestRes.json && typeof manifestRes.json === 'object' ? manifestRes.json : undefined;
   const openapi = openapiRes?.status === 200 && openapiRes.json?.openapi && openapiRes.json?.paths ? openapiRes.json : undefined;
   if (manifest || openapi) parsedDoc = true;
+  if (manifest) extractExtensions(manifest, extensions);
 
   checks.push(
     manifest
@@ -275,8 +327,10 @@ export async function auditEndpoint(url: string, opts: Opts, deps: AuditDeps): P
     for (const [path, item] of Object.entries<any>(openapi.paths ?? {})) {
       for (const [method, op] of Object.entries<any>(item ?? {})) {
         if (!['get', 'post', 'put', 'delete', 'patch'].includes(method) || !op || typeof op !== 'object') continue;
-        if (op['x-payment-info']) paidRoutes.push({ method: method.toUpperCase(), path });
-        else freeOps.push({ path, ok: Array.isArray(op.security) && op.security.length === 0 });
+        if (op['x-payment-info']) {
+          paidRoutes.push({ method: method.toUpperCase(), path });
+          extractExtensions(op['x-payment-info'], extensions);
+        } else freeOps.push({ path, ok: Array.isArray(op.security) && op.security.length === 0 });
       }
     }
     if (freeOps.length) {
@@ -302,7 +356,7 @@ export async function auditEndpoint(url: string, opts: Opts, deps: AuditDeps): P
     const init = await p.request(mcpUrl, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'x402-endpoint-auditor', version: '0.1.0' } } }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'x402-endpoint-auditor', version: '0.2.0' } } }),
     });
     const initBody = init ? parseSseOrJson(init) : undefined;
     const initOk = !!init && init.status === 200 && !!initBody?.result;
@@ -354,7 +408,7 @@ export async function auditEndpoint(url: string, opts: Opts, deps: AuditDeps): P
           frag.push(mk('paid.http-402', 'Unpaid request returns HTTP 402', 'fail', 15, `${t.label}: no response`, 'Ensure the paid route is reachable.'));
           continue;
         }
-        frag.push(...analyze402(res, t.label));
+        frag.push(...analyze402(res, t.label, extensions));
       }
       checks.push(...mergeChecks(frag));
     }
@@ -368,6 +422,7 @@ export async function auditEndpoint(url: string, opts: Opts, deps: AuditDeps): P
       grade: 'F',
       checks: [mk(p.blocked ? 'security.ssrf' : 'network.reachable', p.blocked ? 'Target is a public address' : 'Origin is reachable', 'fail', 1, p.blocked ?? 'No HTTP response from origin', 'Verify the URL is publicly reachable.')],
       manifestFound: false,
+      extensionsDetected: [],
       charged: { manifestChecked: false, endpointAudited: false },
     };
   }
@@ -380,6 +435,7 @@ export async function auditEndpoint(url: string, opts: Opts, deps: AuditDeps): P
     grade: gradeFor(score),
     checks,
     manifestFound: parsedDoc,
+    extensionsDetected: [...extensions],
     charged: { manifestChecked: parsedDoc, endpointAudited: true },
   };
 }
@@ -391,7 +447,11 @@ export function renderReport(reports: EndpointReport[], totalUsd?: number): stri
   lines.push('', '| URL | Status | Score | Grade |', '|---|---|---|---|');
   for (const r of reports) lines.push(`| ${r.url} | ${r.status} | ${r.readinessScore} | ${r.grade} |`);
   for (const r of reports) {
-    lines.push('', `## ${r.url}`, '', `Status: ${r.status} · Score: ${r.readinessScore}/100 · Grade: ${r.grade}`, '');
+    lines.push('', `## ${r.url}`, '', `Status: ${r.status} · Score: ${r.readinessScore}/100 · Grade: ${r.grade}`);
+    if (r.extensionsDetected.length > 0) {
+      lines.push(`Extensions detected: ${r.extensionsDetected.join(', ')}`);
+    }
+    lines.push('');
     for (const c of r.checks) {
       lines.push(`- **${icon[c.status]}** ${c.title} — ${c.detail}`);
       if (c.remediation) lines.push(`  - Fix: ${c.remediation}`);
