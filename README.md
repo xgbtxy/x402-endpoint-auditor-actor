@@ -61,8 +61,7 @@ Each compliance check carries a weight (`pass = 100%`, `warn = 50%`, `fail = 0%`
 ```json
 {
   "urls": [
-    "https://api.example.com",
-    "https://api.example.com/api/price"
+    "https://cf-x402-mcp.yan8925298.workers.dev"
   ],
   "probePaidRoutes": true,
   "checkMcp": true,
@@ -166,7 +165,7 @@ Every run produces three outputs linked in `.actor/output_schema.json`:
 ```bash
 mcpc https://mcp.apify.com tools-call call-actor \
   actor="<APIFY_USERNAME>/x402-endpoint-auditor" \
-  input='{"urls":["https://api.example.com"],"probePaidRoutes":true,"checkMcp":true}'
+  input='{"urls":["https://cf-x402-mcp.yan8925298.workers.dev"],"probePaidRoutes":true,"checkMcp":true}'
 ```
 
 ### 3. Call via Apify TypeScript / JavaScript SDK (`apify-client`)
@@ -177,7 +176,7 @@ import { ApifyClient } from 'apify-client';
 const client = new ApifyClient({ token: process.env.APIFY_TOKEN });
 
 const run = await client.actor('<APIFY_USERNAME>/x402-endpoint-auditor').call({
-  urls: ['https://api.example.com'],
+  urls: ['https://cf-x402-mcp.yan8925298.workers.dev'],
   probePaidRoutes: true,
   checkMcp: true,
   timeoutMs: 10000,
@@ -194,7 +193,7 @@ console.log(items[0].grade, items[0].readinessScore, String(report?.value ?? '')
 curl -X POST "https://api.apify.com/v2/acts/<ACTOR_ID>/run-sync-get-dataset-items?token=<APIFY_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{
-    "urls": ["https://api.example.com"],
+    "urls": ["https://cf-x402-mcp.yan8925298.workers.dev"],
     "probePaidRoutes": true,
     "checkMcp": true,
     "timeoutMs": 10000

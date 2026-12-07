@@ -9,7 +9,7 @@
       "type": "array",
       "description": "1-50 public http/https URLs (an origin such as https://api.example.com or a specific paid route such as https://api.example.com/api/price).",
       "editor": "stringList",
-      "prefill": ["https://example.com"],
+      "prefill": ["https://cf-x402-mcp.yan8925298.workers.dev"],
       "minItems": 1,
       "maxItems": 50,
       "sectionCaption": "Target Endpoints",

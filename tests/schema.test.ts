@@ -57,6 +57,7 @@ describe('Apify metadata & schema compliance', () => {
     }
     expect(Array.isArray(inputSchema.properties.urls.prefill)).toBe(true);
     expect(inputSchema.properties.urls.prefill.length).toBeGreaterThan(0);
+    expect(inputSchema.properties.urls.prefill[0]).toBe('https://cf-x402-mcp.yan8925298.workers.dev');
   });
 
   it('uses valid output_schema.json templates and clean Dockerfile without lockfile-only npm ci', () => {
