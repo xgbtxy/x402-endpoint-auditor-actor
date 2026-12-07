@@ -208,6 +208,24 @@ curl "https://api.apify.com/v2/key-value-stores/<STORE_ID>/records/AUDIT_REPORT.
 
 ---
 
+## Apify Console Quick-Publish Reference
+
+Use the exact values below when importing this repository from Git in Apify Console and publishing to Apify Store:
+
+| Apify Console Field | Copy-Paste Value |
+| :--- | :--- |
+| **GitHub Repository URL** | `https://github.com/xgbtxy/x402-endpoint-auditor-actor` |
+| **Actor Name** | `x402-endpoint-auditor` |
+| **Title** | `x402 v2 & MCP Endpoint Compliance Auditor` |
+| **SEO Description** | `Pay-Per-Event Actor that audits public HTTP endpoints for x402 v2 payment compliance (402 challenge, CAIP-2 network, USDC asset, payTo), OpenAPI discovery and MCP initialize/tools-list. Returns a 0-100 readiness score, A-F grade and remediation steps.` |
+| **Categories** | `AI`, `DEVELOPER_TOOLS`, `AUTOMATION` |
+| **Pricing Model** | `Pay-Per-Event (PPE)` (`.actor/pay_per_event.json`) |
+| **PPE Event 1** | `actor-start` — `$0.002` *(Actor Run Initialized)* |
+| **PPE Event 2** | `manifest-checked` — `$0.005` *(Manifest / OpenAPI / MCP Discovered & Parsed)* |
+| **PPE Event 3** | `endpoint-audited` — `$0.02` *(Endpoint Audited)* |
+
+---
+
 ## Local Development & Verification
 
 ```bash
