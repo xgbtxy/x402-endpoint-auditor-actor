@@ -47,6 +47,7 @@
       "type": "number",
       "editor": "number",
       "description": "Optional MCP / x402 Pay-Per-Event spend cap in USD per run or tool request (0 = uncapped beyond platform limits). When set > 0, auditing additional URLs stops once the next PPE event would exceed maxTotalChargeUsd.",
+      "default": 0,
       "minimum": 0,
       "maximum": 100,
       "unit": "USD"

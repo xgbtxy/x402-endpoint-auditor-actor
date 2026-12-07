@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "x402-endpoint-auditor",
   "title": "x402 v2 & MCP Endpoint Compliance Auditor",
-  "description": "Pay-Per-Event Actor & Standby MCP Server that audits public HTTP endpoints for x402 v2 payment compliance (402 challenge, CAIP-2 network, USDC asset, payTo, ERC-8021 builder codes), OpenAPI discovery and Streamable HTTP MCP readiness. Returns a 0-100 score, A-F grade and remediation steps.",
+  "description": "Pay-Per-Event Actor & Standby MCP server for AI agents. Audits HTTP endpoints for x402 v2 compliance (402 challenge, CAIP-2 USDC, payTo, ERC-8021), OpenAPI & llms.txt discovery, and MCP readiness, returning a 0-100 score, A-F grade, and Markdown report.",
   "version": "0.2",
   "buildTag": "latest",
   "usesStandbyMode": true,

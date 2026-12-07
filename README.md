@@ -92,7 +92,7 @@ Each compliance check carries a weight (`pass = 100%`, `warn = 50%`, `fail = 0%`
 | `probePaidRoutes` | `boolean` | `true` | Send unpaid requests to target / OpenAPI paid routes and verify HTTP `402` challenge |
 | `checkMcp` | `boolean` | `true` | Probe `/mcp` (or manifest `mcpEndpoint`) with JSON-RPC `initialize` + `tools/list` |
 | `timeoutMs` | `integer` | `10000` | Per-request HTTP timeout in milliseconds (`1000–60000`) |
-| `maxTotalChargeUsd` | `number` | *(optional)* | Optional PPE / MCP / x402 spend cap in USD (`0–100`). When `> 0`, stops auditing additional URLs before exceeding the cap |
+| `maxTotalChargeUsd` | `number` | `0` | Optional PPE / MCP / x402 spend cap in USD (`0` = uncapped, max `100`). When `> 0`, stops auditing additional URLs before exceeding the cap |
 
 ---
 
