@@ -1,7 +1,5 @@
 {
-  "actorDatasetSchemaVersion": 1,
-  "title": "x402 Endpoint Audit Results",
-  "description": "Per-URL x402 v2 & MCP compliance readiness score, grade, structured check details, and remediation guidance.",
+  "actorSpecification": 1,
   "fields": {
     "type": "object",
     "properties": {
